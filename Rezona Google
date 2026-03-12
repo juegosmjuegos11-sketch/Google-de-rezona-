@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⏺️ Página Negra · Buscador de páginas</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #000000;
+            color: #f0f0f0;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 1000px;
+            padding: 1rem 2rem;
+            position: relative;
+        }
+
+        /* Vistas */
+        .view {
+            width: 100%;
+            transition: opacity 0.2s ease;
+        }
+
+        .hidden-view {
+            display: none !important;
+        }
+
+        /* botón tres puntos verticales */
+        .dots-button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2.8rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 0.5rem 0.5rem 0.5rem;
+            margin-right: 1rem;
+            border-radius: 0.5rem;
+            transition: background 0.2s;
+            user-select: none;
+        }
+        .dots-button:hover {
+            background-color: #2a2a2a;
+        }
+        .dots-button:active {
+            background-color: #3a3a3a;
+        }
+
+        /* barra superior (home) */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .search-container {
+            flex: 1;
+            display: flex;
+            gap: 0.5rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-container input {
+            flex: 1;
+            background: #1a1a1a;
+            border: 1px solid #3a3a3a;
+            color: white;
+            padding: 0.8rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.2s;
+        }
+        .search-container input:focus {
+            border-color: #6a6a6a;
+        }
+        .search-container button {
+            background: #2a2a2a;
+            border: none;
+            color: #ddd;
+            padding: 0.8rem 1.8rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid #3f3f3f;
+            transition: all 0.2s;
+        }
+        .search-container button:hover {
+            background: #3a3a3a;
+            color: white;
+        }
+
+        /* formulario de creación (oculto por defecto) */
+        .create-panel {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 1.2rem;
+            padding: 1.8rem;
+            margin: 1.5rem 0 2rem 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            max-width: 500px;
+        }
+        .create-panel h3 {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+            color: #ccc;
+            border-left: 3px solid #666;
+            padding-left: 1rem;
+        }
+        .create-panel input {
+            width: 100%;
+            background: #1e1e1e;
+            border: 1px solid #3d3d3d;
+            color: white;
+            padding: 0.9rem 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0.8rem;
+            font-size: 0.95rem;
+        }
+        .create-panel input:focus {
+            border-color: #6a6a6a;
+            outline: none;
+            background: #252525;
+        }
+        .create-panel .buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+        .create-panel button {
+            flex: 1;
+            background: #2d2d2d;
+            border: 1px solid #4a4a4a;
+            color: #eee;
+            padding: 0.8rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .create-panel button:hover {
+            background: #3e3e3e;
+            border-color: #6a6a6a;
+        }
+        .create-panel button.primary {
+            background: #3a3a3a;
+            border-color: #6a6a6a;
+        }
+        .create-panel button.primary:hover {
+            background: #4e4e4e;
+        }
+        .create-panel button:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+            filter: grayscale(0.6);
+        }
+
+        /* resultados de búsqueda */
+        .results-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-top: 2rem;
+        }
+        .result-card {
+            background: #121212;
+            border: 1px solid #2a2a2a;
+            border-radius: 1.5rem;
+            padding: 1rem 1.8rem;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            font-size: 1.3rem;
+            font-weight: 400;
+            color: #e0e0e0;
+            box-shadow: 0 2px 8px rgba(255,255,255,0.02);
+            word-break: break-word;
+        }
+        .result-card:hover {
+            background: #1f1f1f;
+            border-color: #5a5a5a;
+            color: white;
+        }
+        .result-card .page-name {
+            font-size: 1.5rem;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+        .no-results {
+            text-align: center;
+            color: #777;
+            margin-top: 4rem;
+            font-size: 1.3rem;
+            font-style: italic;
+        }
+
+        /* vista de página individual (imagen) */
+        #page-view {
+            width: 100%;
+        }
+        .back-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .back-button {
+            background: none;
+            border: 1px solid #3f3f3f;
+            color: white;
+            font-size: 1.6rem;
+            padding: 0.4rem 1.2rem 0.6rem 1.2rem;
+            border-radius: 3rem;
+            cursor: pointer;
+            line-height: 1;
+            transition: 0.2s;
+            background: #111;
+        }
+        .back-button:hover {
+            background: #2a2a2a;
+            border-color: #7a7a7a;
+        }
+        .image-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 70vh;
+            background: #0a0a0a;
+            border-radius: 2rem;
+            border: 1px dashed #3a3a3a;
+            padding: 2rem;
+            margin-top: 1rem;
+        }
+        #page-image {
+            max-width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 1rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+        }
+        .image-error {
+            color: #aa5555;
+            font-size: 1.4rem;
+            text-align: center;
+        }
+
+        /* texto aux */
+        .hint-text {
+            color: #6a6a6a;
+            margin: 1rem 0;
+        }
+        hr {
+            border: 0.5px solid #262626;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+
+    <!-- ========== VISTA PRINCIPAL (HOME / BUSCADOR) ========== -->
+    <div id="home-view" class="view">
+        <!-- TOP BAR con tres puntos -->
+        <div class="top-bar">
+            <button class="dots-button" id="menu-dots" title="Crear nueva página">⋮</button>
+            <div class="search-container">
+                <input type="text" id="search-input" placeholder="Buscar página por nombre..." autocomplete="off">
+                <button id="search-btn">Buscar</button>
+            </div>
+        </div>
+
+        <!-- PANEL DE CREACIÓN (oculto inicialmente) -->
+        <div id="create-panel" class="create-panel" style="display: none;">
+            <h3>✧ crear nueva página ✧</h3>
+            <input type="text" id="new-page-name" placeholder="nombre de la página" maxlength="50">
+            <!-- Cambio: placeholder "imágen para la página" y sin valor por defecto -->
+            <input type="url" id="new-image-url" placeholder="imágen para la página" value="">
+            <div class="buttons">
+                <button class="primary" id="confirm-create-btn">Crear</button>
+                <button id="cancel-create-btn">Cancelar</button>
+            </div>
+        </div>
+
+        <!-- ÁREA DE RESULTADOS (se llena dinámicamente) -->
+        <div id="results-container">
+            <div class="results-grid" id="results-grid"></div>
+        </div>
+        <div id="no-results-msg" class="no-results hidden-view">Ninguna página coincide.<br>¡Crea una con ⋮</div>
+    </div>
+
+    <!-- ========== VISTA DE PÁGINA INDIVIDUAL (IMAGEN) ========== -->
+    <div id="page-view" class="view hidden-view">
+        <div class="back-bar">
+            <button class="back-button" id="back-to-home-btn" title="Volver al buscador">←</button>
+            <span style="margin-left: 1rem; color:#aaa; font-size:1.2rem;" id="current-page-name"></span>
+        </div>
+        <div class="image-container">
+            <img id="page-image" src="" alt="Página de imagen" style="display: none;">
+            <div id="image-error-placeholder" class="image-error" style="display: none;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---- estado de la aplicación ----
+        let pages = [];                     // array de objetos { id, name, imageUrl }
+        let currentSearchQuery = '';         // último término buscado
+        let currentPageId = null;            // página que se está viendo en page-view
+
+        // ---- COOLDOWN (7 segundos) ----
+        let cooldownActive = false;           // true mientras se está enfriando
+        let cooldownTimer = null;             // referencia al intervalo
+        const COOLDOWN_SECONDS = 7;           
+
+        // ---- elementos del DOM (se cachean) ----
+        const homeView = document.getElementById('home-view');
+        const pageView = document.getElementById('page-view');
+        const menuDots = document.getElementById('menu-dots');
+        const createPanel = document.getElementById('create-panel');
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+        const resultsGrid = document.getElementById('results-grid');
+        const noResultsMsg = document.getElementById('no-results-msg');
+        const newPageName = document.getElementById('new-page-name');
+        const newImageUrl = document.getElementById('new-image-url');
+        const confirmCreateBtn = document.getElementById('confirm-create-btn');
+        const cancelCreateBtn = document.getElementById('cancel-create-btn');
+        const backBtn = document.getElementById('back-to-home-btn');
+        const pageImage = document.getElementById('page-image');
+        const imageErrorPlaceholder = document.getElementById('image-error-placeholder');
+        const currentPageNameSpan = document.getElementById('current-page-name');
+
+        // ---- inicializar datos (localStorage + semilla) ----
+        function loadPagesFromStorage() {
+            const stored = localStorage.getItem('blackPages');
+            if (stored) {
+                try {
+                    pages = JSON.parse(stored);
+                    pages = pages.filter(p => p && typeof p === 'object').map(p => {
+                        if (!p.id) p.id = Date.now() + Math.random();
+                        return p;
+                    });
+                } catch (e) {
+                    pages = [];
+                }
+            } 
+            if (!stored || pages.length === 0) {
+                pages = [
+                    { id: 'ex1-' + Date.now(), name: 'paisaje nevado', imageUrl: 'https://images.unsplash.com/photo-1517299321609-52687d1bc55a?w=600&auto=format&fit=crop' },
+                    { id: 'ex2-' + Date.now(), name: 'galaxia espiral', imageUrl: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=600&auto=format&fit=crop' },
+                    { id: 'ex3-' + Date.now(), name: 'atardecer en la playa', imageUrl: 'https://images.unsplash.com/photo-1507525425510-1fad3c24cfed?w=600&auto=format&fit=crop' }
+                ];
+                savePagesToStorage();
+            }
+        }
+
+        function savePagesToStorage() {
+            localStorage.setItem('blackPages', JSON.stringify(pages));
+        }
+
+        // ---- renderizar resultados según query ----
+        function renderResults() {
+            const query = currentSearchQuery.trim().toLowerCase();
+            let filtered = pages;
+            if (query !== '') {
+                filtered = pages.filter(p => p.name.toLowerCase().includes(query));
+            }
+
+            resultsGrid.innerHTML = '';
+            if (filtered.length === 0) {
+                noResultsMsg.classList.remove('hidden-view');
+            } else {
+                noResultsMsg.classList.add('hidden-view');
+                filtered.forEach(page => {
+                    const card = document.createElement('div');
+                    card.className = 'result-card';
+                    card.setAttribute('data-pageid', page.id);
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'page-name';
+                    nameSpan.textContent = page.name;
+                    card.appendChild(nameSpan);
+                    card.addEventListener('click', () => {
+                        showPageView(page);
+                    });
+                    resultsGrid.appendChild(card);
+                });
+            }
+        }
+
+        // ---- cambiar a vista de página individual ----
+        function showPageView(page) {
+            currentPageId = page.id;
+            currentPageNameSpan.textContent = page.name;
+            pageImage.style.display = 'none';
+            imageErrorPlaceholder.style.display = 'none';
+            pageImage.src = '';
+
+            pageImage.src = page.imageUrl;
+            pageImage.onload = function() {
+                pageImage.style.display = 'block';
+                imageErrorPlaceholder.style.display = 'none';
+            };
+            pageImage.onerror = function() {
+                pageImage.style.display = 'none';
+                imageErrorPlaceholder.style.display = 'block';
+                imageErrorPlaceholder.textContent = `❌ no se pudo cargar la imagen:\n${page.imageUrl}`;
+            };
+
+            homeView.classList.add('hidden-view');
+            pageView.classList.remove('hidden-view');
+        }
+
+        // ---- volver al home ----
+        function backToHome() {
+            pageImage.src = '';
+            pageImage.onload = null;
+            pageImage.onerror = null;
+            currentPageId = null;
+            homeView.classList.remove('hidden-view');
+            pageView.classList.add('hidden-view');
+            renderResults();
+        }
+
+        // ---- FUNCIÓN PARA INICIAR COOLDOWN (7 segundos) ----
+        function startCooldown() {
+            if (cooldownActive) return; // ya está en cooldown
+
+            cooldownActive = true;
+            let remaining = COOLDOWN_SECONDS;
+            confirmCreateBtn.disabled = true;
+            confirmCreateBtn.textContent = `Crear (${remaining}s)`;
+
+            cooldownTimer = setInterval(() => {
+                remaining -= 1;
+                if (remaining <= 0) {
+                    // terminar cooldown
+                    clearInterval(cooldownTimer);
+                    cooldownTimer = null;
+                    cooldownActive = false;
+                    confirmCreateBtn.disabled = false;
+                    confirmCreateBtn.textContent = 'Crear';
+                } else {
+                    confirmCreateBtn.textContent = `Crear (${remaining}s)`;
+                }
+            }, 1000);
+        }
+
+        // ---- crear una nueva página (con cooldown) ----
+        function createNewPage(name, imageUrl) {
+            // si está en cooldown, no se permite crear
+            if (cooldownActive) {
+                alert(`⏳ Debes esperar ${COOLDOWN_SECONDS} segundos entre cada creación.`);
+                return false;
+            }
+
+            if (!name.trim() || !imageUrl.trim()) {
+                alert('❌ El nombre y la URL son obligatorios');
+                return false;
+            }
+            try {
+                new URL(imageUrl);
+            } catch {
+                alert('❌ La URL no es válida. Asegúrate de que comience con http:// o https://');
+                return false;
+            }
+
+            const newPage = {
+                id: 'page-' + Date.now() + '-' + Math.random().toString(36).substr(2, 6),
+                name: name.trim(),
+                imageUrl: imageUrl.trim()
+            };
+            pages.push(newPage);
+            savePagesToStorage();
+
+            // limpiar campos y cerrar panel
+            newPageName.value = '';
+            newImageUrl.value = '';   // vacío para mostrar placeholder
+            createPanel.style.display = 'none';
+
+            // actualizar resultados si el home está visible
+            if (!homeView.classList.contains('hidden-view')) {
+                renderResults();
+            }
+
+            // Iniciar cooldown de 7 segundos
+            startCooldown();
+
+            return true;
+        }
+
+        // ---- manejo del panel de creación ----
+        menuDots.addEventListener('click', () => {
+            if (createPanel.style.display === 'none' || createPanel.style.display === '') {
+                createPanel.style.display = 'block';
+                newPageName.focus();
+            } else {
+                createPanel.style.display = 'none';
+            }
+        });
+
+        cancelCreateBtn.addEventListener('click', () => {
+            createPanel.style.display = 'none';
+            newPageName.value = '';
+            newImageUrl.value = '';
+        });
+
+        confirmCreateBtn.addEventListener('click', () => {
+            createNewPage(newPageName.value, newImageUrl.value);
+        });
+
+        // permitir crear con Enter (pero respetando cooldown)
+        newPageName.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                confirmCreateBtn.click();
+            }
+        });
+        newImageUrl.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                confirmCreateBtn.click();
+            }
+        });
+
+        // ---- búsqueda ----
+        function performSearch() {
+            currentSearchQuery = searchInput.value;
+            renderResults();
+        }
+
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') performSearch();
+        });
+
+        // ---- volver desde la vista de imagen ----
+        backBtn.addEventListener('click', backToHome);
+
+        // ---- inicializar ----
+        function init() {
+            loadPagesFromStorage();
+
+            homeView.classList.remove('hidden-view');
+            pageView.classList.add('hidden-view');
+            createPanel.style.display = 'none';
+            newImageUrl.value = '';   // vacío para que se vea el placeholder
+
+            currentSearchQuery = '';
+            searchInput.value = '';
+            renderResults();
+
+            if (pages.length === 0) {
+                noResultsMsg.classList.remove('hidden-view');
+                noResultsMsg.innerHTML = '✨ No hay páginas aún.<br>Presiona ⋮ para crear la primera.';
+            }
+
+            // asegurar que el botón de crear no esté en cooldown al recargar (siempre empieza inactivo)
+            cooldownActive = false;
+            if (cooldownTimer) {
+                clearInterval(cooldownTimer);
+                cooldownTimer = null;
+            }
+    
